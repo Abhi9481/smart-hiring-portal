@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Candidates{% endblock %}
+{% block content %}
+<h1>Candidates</h1>
+<p><a class="button" href="{{ url_for('jobs') }}">+ Post a job</a> <a class="button" href="{{ url_for('export') }}">Export CSV</a></p>
+<div class="stats">
+  {% for key, (label, count) in tabs.items() %}
+    <a class="card stat {{ 'on' if tab == key }}" href="{{ url_for('dashboard', tab=key, level=level or none, job=job_id) }}"><strong>{{ count }}</strong><span>{{ label }}</span></a>
+  {% endfor %}
+</div>
+<form class="filters card" method="get">
+  <input type="hidden" name="tab" value="{{ tab }}">
+  <label>Search
+    <input type="search" id="search" name="q" value="{{ request.args.get('q', '') }}" placeholder="Name, email, phone, role…" autocomplete="off">
+  </label>
+  <label>Level
+    <select name="level">
+      <option value="">All</option>
+      {% for v in ['fresher', 'experienced'] %}<option value="{{ v }}" {{ 'selected' if level == v }}>{{ v|title }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Job
+    <select name="job">
+      <option value="">All jobs</option>
+      {% for j in jobs %}<option value="{{ j.id }}" {{ 'selected' if job_id == j.id }}>{{ j.title }}</option>{% endfor %}
+    </select>
+  </label>
+  <button>Filter</button>
+</form>
+<section class="card scroll">
+  {% if rows %}
+  <p class="muted" id="found" aria-live="polite"></p>
+  <table id="candidates">
+    <tr><th>Candidate &amp; contact</th><th>Role</th><th>ATS</th><th>Status</th><th>Why</th><th>Resume</th></tr>
+    {% for r in rows %}
+    <tr data-search="{{ [r.name, r.email, r.phone, r.title, r.status, r.level, r.matched]|join(' ')|lower }}">
+      <td><a href="{{ url_for('application', app_id=r.id) }}">{{ r.name }}</a><br><small>{{ r.email }}<br>{{ r.phone or 'No phone' }}</small></td>
+      <td>{{ r.title }}<br><small>{{ r.level|title }}</small></td>
+      <td>{% if r.score is not none %}{{ '%g'|format(r.score) }}%{% else %}–{% endif %}</td>
+      <td><span class="badge {{ r.status }}">{{ 'selected' if r.status == 'shortlisted' else r.status.replace('_', ' ') }}</span></td>
+      <td class="why"><small>{{ r.reason or 'Waiting for the decision.' }}</small></td>
+      <td><a href="{{ url_for('resume', app_id=r.id) }}">Open</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+    <p class="center muted">No candidates here yet.</p>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='live.js') }}" data-url="{{ url_for('version') }}"></script>{% endblock %}

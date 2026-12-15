@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('careers') }}">← All jobs</a></p>
+<section class="card">
+  <h1>{{ job.title }}</h1>
+  <p class="muted">{{ job.location }} · {{ '%g+ years'|format(job.min_years) if job.min_years else 'Fresher' }}</p>
+  <p>{{ job.description }}</p>
+  <p><b>Key skills:</b> {% for names in skills %}<span class="badge">{{ names[0] }}</span> {% endfor %}</p>
+</section>
+<section class="card">
+  <h2>Apply for this role</h2>
+  <form method="post" enctype="multipart/form-data" data-loading="Sending your application…">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label>Full name <input name="name" maxlength="100" value="{{ form.name }}" required></label>
+    <div class="two">
+      <label>Email <input type="email" name="email" value="{{ form.email }}" required></label>
+      <label>Phone <input type="tel" name="phone" maxlength="20" value="{{ form.phone }}" required></label>
+    </div>
+    {% if job.min_years %}
+      <label>Years of experience <input type="number" name="years" min="0" max="50" step="0.5" value="{{ form.years }}" required></label>
+    {% endif %}
+    <label>Resume (PDF, DOCX or TXT, max 5 MB)
+      <input type="file" name="resume" accept=".pdf,.docx,.txt" required>
+    </label>
+    <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label class="check"><input type="checkbox" name="consent" required> I agree to the <a href="{{ url_for('privacy') }}" target="_blank">privacy notice</a>.</label>
+    <button>Submit application</button>
+  </form>
+</section>
+{% endblock %}

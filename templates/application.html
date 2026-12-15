@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ a.name }}{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>{{ a.name }}</h1>
+  <p class="divider">✧ ♡ ✧</p>
+  <p><b>Role:</b> {{ a.title }} ({{ a.level }}) · via {{ a.source }}</p>
+  <p><b>Email:</b> <a href="mailto:{{ a.email }}">{{ a.email }}</a><br>
+     <b>Phone:</b> {{ a.phone or 'Not provided' }}<br>
+     <b>Experience:</b> {{ 'Not stated' if a.years is none else '%g years'|format(a.years) }}<br>
+     <b>Applied on:</b> {{ a.created_at[:10] }}</p>
+  <p><span class="badge {{ a.status }}">{{ a.status.replace('_', ' ') }}</span></p>
+  {% if a.score is not none %}
+    <h2>ATS score: {{ '%g'|format(a.score) }}% <small>(needs {{ '%g'|format(cfg.MATCH_THRESHOLD) }}%)</small></h2>
+    <div class="bar"><div style="width: {{ a.score }}%"></div></div>
+    <table>
+      {% for label, got, top in breakdown %}<tr><td>{{ label }}</td><td>{{ '%g'|format(got) }} / {{ top }}</td></tr>{% endfor %}
+    </table>
+    <p><b>Matched:</b> {{ a.matched or '–' }}</p>
+    <p><b>Missing:</b> {{ a.missing or '–' }}</p>
+  {% endif %}
+  {% if a.reason %}<h2>Why</h2><p>{{ a.reason }}</p>{% endif %}
+  {% if a.note and a.note != 'sending' and a.note != a.reason %}<p class="flash info">{{ a.note }}</p>{% endif %}
+  <p><a href="{{ url_for('resume', app_id=a.id) }}">Open / download resume</a></p>
+  {% if resume_text %}<details><summary>Preview resume text</summary><pre>{{ resume_text }}</pre></details>{% endif %}
+  {% if a.status not in ('shortlisted', 'rejected') %}
+  <form method="post" class="actions">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    {% if a.status == 'received' %}<button name="action" value="auto">Decide now by score</button>{% endif %}
+    {% if a.status in ('received', 'needs_review', 'shortlisting') %}<button name="action" value="shortlist">Shortlist &amp; send to manager</button>{% endif %}
+    {% if a.status in ('received', 'needs_review', 'rejecting') %}<button name="action" value="reject" class="secondary">Send regret mail</button>{% endif %}
+  </form>
+  {% endif %}
+  <details>
+    <summary>Delete this candidate</summary>
+    <form method="post" action="{{ url_for('delete_application', app_id=a.id) }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <p>This permanently removes the record and resume.</p>
+      <button class="secondary">Delete permanently</button>
+    </form>
+  </details>
+</section>
+{% endblock %}

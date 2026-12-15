@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Careers{% endblock %}
+{% block content %}
+<h1>Careers Portal</h1>
+<div class="tabs">
+  {% for key, label in [('', 'All jobs'), ('fresher', 'Fresher'), ('experienced', 'Experienced')] %}
+    <a class="{{ 'on' if level == key }}" href="{{ url_for('careers', level=key or none) }}">{{ label }}</a>
+  {% endfor %}
+</div>
+<div class="grid">
+  {% for job in jobs %}
+    <a class="card tile" href="{{ url_for('job', job_id=job.id) }}">
+      <h2>{{ job.title }}</h2>
+      <p class="muted">{{ job.location }} · {{ '%g+ years'|format(job.min_years) if job.min_years else 'Fresher' }}</p>
+      <p>{{ job.description }}</p>
+      <span class="badge">View &amp; apply</span>
+    </a>
+  {% else %}
+    <p>No openings right now.</p>
+  {% endfor %}
+</div>
+{% endblock %}

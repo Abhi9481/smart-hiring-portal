@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Privacy notice{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Privacy notice</h1>
+  <p>{{ company }} collects your name, email, phone number, experience and resume to assess your application.</p>
+  <p>Your resume is screened automatically by matching it against the job's requirements. This result may decide whether you are shortlisted. You can ask for a person to review it.</p>
+  <p>Your details are seen by the hiring team. You can ask us to show, correct or delete them{% if cfg.PRIVACY_EMAIL %} by writing to <a href="mailto:{{ cfg.PRIVACY_EMAIL }}">{{ cfg.PRIVACY_EMAIL }}</a>{% else %} by contacting the hiring team{% endif %}.</p>
+</section>
+{% endblock %}

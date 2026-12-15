@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="cube" aria-hidden="true"><i>✦</i><i>♡</i><i>✧</i><i>✦</i><i>♡</i><i>✧</i></div>
+  <h1>{{ company }}</h1>
+  <p class="divider">✧ ♡ ✧</p>
+  <p>Find your next role with us.</p>
+  <a class="button" href="{{ url_for('careers') }}">Open Careers Portal</a>
+</section>
+<div class="grid">
+  <a class="card tile" href="{{ url_for('careers', level='fresher') }}"><h2>Freshers</h2><p>{{ fresher }} openings for new graduates.</p></a>
+  <a class="card tile" href="{{ url_for('careers', level='experienced') }}"><h2>Experienced</h2><p>{{ experienced }} openings for professionals.</p></a>
+</div>
+<section class="card">
+  <h2>How hiring works</h2>
+  <p>Apply online → get a thank-you mail → your resume is screened → we email you the result.</p>
+</section>
+{% endblock %}

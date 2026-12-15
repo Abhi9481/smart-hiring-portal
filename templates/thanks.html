@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Thank you{% endblock %}
+{% block body_class %} class="celebrate"{% endblock %}
+{% block content %}
+<div class="success" role="status">
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <div class="success-box">
+    <svg class="tick" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>
+    <h1>Thanks for applying!</h1>
+    <p class="big">Our Hiring Team will reach you soon<br>if your profile is shortlisted.</p>
+    <p>{{ name }}, your application for <b>{{ title }}</b> has been received.<br>Please check your inbox and spam folder.</p>
+    <a class="button" href="{{ url_for('careers') }}">Explore more jobs</a>
+  </div>
+</div>
+{% endblock %}
